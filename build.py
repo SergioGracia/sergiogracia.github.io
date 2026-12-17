@@ -114,7 +114,7 @@ def nav() -> str:
     partes = []
     if RUTA_ACTUAL[0] != "index":
         partes.append('<a href="/">Inicio</a>')
-    partes += ['<a href="/blog/">Escritos</a>', '<a href="/cosas/">Cosas</a>', '<a href="/sobre/">Sobre</a>']
+    partes += ['<a href="/blog/">Blog</a>', '<a href="/cosas/">Cosas</a>', '<a href="/sobre/">Sobre</a>']
     return "".join(partes)
 
 
@@ -127,6 +127,9 @@ def pagina(titulo: str, cuerpo: str, descripcion: str = "", raiz: str = "") -> s
 <title>{html.escape(titulo)}</title>
 <meta name="description" content="{html.escape(descripcion or 'Sistemas de IA en producción y lo que se rompe por el camino.')}">
 <link rel="stylesheet" href="{raiz}style.css?v={CSS_V}">
+<link rel="icon" href="{raiz}favicon.svg" type="image/svg+xml">
+<link rel="icon" sizes="32x32" href="{raiz}img/favicon-32.png">
+<link rel="apple-touch-icon" href="{raiz}img/apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="sgracia.es" href="{raiz}feed.xml">
 </head>
 <body>
@@ -168,7 +171,7 @@ def cuerpo_portada(posts) -> str:
       <p class="cap">Quién escribe</p>
       <p>Veinte años escribiendo software. Los últimos, montando sistemas de IA que corren en producción y apuntando lo que se rompe por el camino.</p>
       <p>Aquí va lo largo: lo que no cabe en mil trescientos caracteres.</p>
-      <p><a href="/blog/">Escritos</a><br><a href="/cosas/">Cosas</a><br><a href="/sobre/">Sobre este sitio</a></p>
+      <p><a href="/blog/">Blog</a><br><a href="/cosas/">Cosas</a><br><a href="/sobre/">Sobre este sitio</a></p>
     </div>
     <div class="der">
 {filas}
@@ -183,7 +186,7 @@ def cuerpo_blog(posts) -> str:
         <div><h3>Sin entradas</h3><p>Aquí aparecerán, de la más nueva a la más vieja.</p></div></div>"""
     return f"""  <div class="cuerpo">
     <div class="izq">
-      <p class="cap">Escritos</p>
+      <p class="cap">Blog</p>
       <p>Todo lo publicado, de lo más nuevo a lo más viejo. Sin periodicidad y sin promesas de cadencia.</p>
       <p><a href="/">Volver a la portada</a></p>
     </div>
@@ -286,7 +289,7 @@ def main():
     (SALIDA / "index.html").write_text(pagina("sgracia.es", cuerpo_portada(posts)), encoding="utf-8")
     RUTA_ACTUAL[0] = "blog"
     (SALIDA / "blog" / "index.html").write_text(
-        pagina("Escritos · sgracia.es", cuerpo_blog(posts), raiz="../"), encoding="utf-8")
+        pagina("Blog · sgracia.es", cuerpo_blog(posts), raiz="../"), encoding="utf-8")
     RUTA_ACTUAL[0] = "entrada"
     for i, p in enumerate(posts):
         anterior = posts[i + 1] if i + 1 < len(posts) else None
@@ -302,6 +305,7 @@ def main():
         pagina("Sobre · sgracia.es", cuerpo_sobre(), raiz="../"), encoding="utf-8")
     (SALIDA / "feed.xml").write_text(feed(posts), encoding="utf-8")
     shutil.copy(RAIZ / "style.css", SALIDA / "style.css")
+    shutil.copy(RAIZ / "favicon.svg", SALIDA / "favicon.svg")
     if (RAIZ / "img").exists():
         shutil.copytree(RAIZ / "img", SALIDA / "img", dirs_exist_ok=True)
     print(f"compilado: {len(posts)} entradas → {SALIDA}")
