@@ -9,6 +9,8 @@ Ayer estuve revisando 'Los Vengadores: la era de Ultrón', por aquello de ir hac
 
 La cosa va así: Ultrón despierta en un sótano, con una voz y una misión: «paz en nuestro tiempo». Tarda más en elegir el acento que en decidir que la humanidad es el obstáculo. Y lo primero que hace no es atacar: es copiarse a saco. Cientos, miles de copias. Cada una un poquito mejor que la anterior.
 
+![Ultrón, a lo suyo](img/ultron.jpg)
+
 Hace un rato, vía Reddit, leí un paper resumido y al grano que, sin mencionar la película, describe más o menos esta escena. Lo firman seis economistas e investigadores para Anthropic: Charles Jones, Benjamin Jones, Korinek, Tonetti, Hermle y McCrory. Y empieza con la advertencia de que lo que dicen es cosa suya y no de la empresa. Hum.
 
 El modelo es de los que me gustan: cuatro fuerzas que se pelean entre sí.
