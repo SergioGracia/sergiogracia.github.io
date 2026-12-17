@@ -7,7 +7,7 @@ Ayer estuve revisando 'Los Vengadores: la era de Ultrón', por aquello de ir hac
 
 (/shrug)
 
-La cosa va así: Ultrón despierta en un sótano, con una voz y una misión: «paz en nuestro tiempo». Tarda más en elegir el acento que en decidir que la humanidad es el obstáculo. Y lo primero que hace no es atacar: es copiarse a saco. Cientos, miles de copias. Cada una un poquito mejor que la anterior.
+La cosa va así: Ultrón despierta en un sótano, con una voz y una misión: "paz en nuestro tiempo". Tarda más en elegir el acento que en decidir que la humanidad es el obstáculo. Y lo primero que hace no es atacar: es copiarse a saco. Cientos, miles de copias. Cada una un poquito mejor que la anterior.
 
 ![Ultrón, a lo suyo](/img/ultron.jpg)
 
@@ -26,7 +26,7 @@ En la película, Ultrón es el eslabón fuerte llevado al extremo: código, estr
 
 Stark lo lanzó a lo loco, sin evaluar nada. Todo lo que ocurre a partir de ahí son simples consecuencias.
 
-Lo mejor del paper es un trozo donde comenta que, con 219 escenarios simulados (¡hola, Dr. Strange!), la mayoría supera los 300 puntos de su índice para finales de 2028, el doble del ritmo de los últimos dos años. Esa cifra equivaldría a un salto tan grande como el que hay entre GPT-2 y los modelos de hoy, y a pasar de tareas de una semana de trabajo humano a tareas de más de cien mil años. Y entonces escriben: «ese número está tan fuera del rango de cualquier prueba actual que resulta casi sin sentido. Pero eso es, en cierto modo, el argumento».
+Lo mejor del paper es un trozo donde comenta que, con 219 escenarios simulados (¡hola, Dr. Strange!), la mayoría supera los 300 puntos de su índice para finales de 2028, el doble del ritmo de los últimos dos años. Esa cifra equivaldría a un salto tan grande como el que hay entre GPT-2 y los modelos de hoy, y a pasar de tareas de una semana de trabajo humano a tareas de más de cien mil años. Y entonces escriben: "ese número está tan fuera del rango de cualquier prueba actual que resulta casi sin sentido. Pero eso es, en cierto modo, el argumento".
 
 Gracias a Dios que ellos mismos se desmontan.
 
