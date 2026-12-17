@@ -16,6 +16,9 @@ a { color: inherit; text-decoration: none; }
 .filete { height: 5px; background: var(--tinta); margin: 18px 0 0; }
 .bajo { display:flex; justify-content:space-between; gap: 16px; font-size: 11.5px; letter-spacing:.2em;
         text-transform:uppercase; padding: 8px 0 0; color: var(--negro); }
+.bajo nav { display:flex; gap: 18px; }
+.bajo nav a { border-bottom: 1px solid transparent; padding-bottom: 1px; }
+.bajo nav a:hover { border-color: var(--tinta); color: var(--tinta); }
 
 .cuerpo { display:grid; grid-template-columns: 300px 1fr; gap: 40px; margin-top: 54px; flex: 1 1 auto; }
 .izq p { font-size: 15px; line-height:1.62; color:#333; margin:0 0 12px; }
@@ -36,6 +39,7 @@ a { color: inherit; text-decoration: none; }
        background: var(--negro); color:#f2f2f2; padding: 26px 44px 30px; }
 .pie .cap { color:#8f8f8f; }
 .pie .cosas { font-size: 14px; line-height:1.75; color:#d6d6d6; }
+.pie .cosas p { margin: 0 0 4px; }
 .pie .cosas b { color:#fff; font-weight: 600; }
 .pie .cosas .v { color: var(--tinta); }
 .pie .cosas .v:before { content:""; display:inline-block; width:7px; height:7px; background: var(--tinta);

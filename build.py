@@ -13,11 +13,7 @@ DOMINIO = "https://sgracia.es"
 MESES = {"01": "ene", "02": "feb", "03": "mar", "04": "abr", "05": "may", "06": "jun",
          "07": "jul", "08": "ago", "09": "sep", "10": "oct", "11": "nov", "12": "dic"}
 
-COSAS = [
-    ("Certidem", "certifica que una dependencia ha muerto. Con causa, fecha y sin pésame.", True),
-    ("Atalaya", "el mercado laboral, una vez al día.", False),
-    ("Cuaderno", "una línea por cosa hecha.", True),
-]
+COSAS = []
 
 
 def fecha_corta(iso: str) -> str:
@@ -92,7 +88,14 @@ def fila(p, i, ultima=False):
 
 def cosa(nombre, desc, vivo):
     estado = '<span class="v">en vivo</span>' if vivo else "uso propio"
-    return f"        <b>{html.escape(nombre)}</b> — {html.escape(desc)} {estado}"
+    return f'<p><b>{html.escape(nombre)}</b> — {html.escape(desc)} {estado}</p>'
+
+
+def bloque_cosas() -> str:
+    if not COSAS:
+        return '      <p class="cap">Sin cosas todavía</p>'
+    filas = "\n".join(cosa(*c) for c in COSAS)
+    return f'      <p class="cap">Cosas</p>\n      <div class="cosas">\n{filas}\n      </div>' 
 
 
 def pagina(titulo: str, cuerpo: str, descripcion: str = "", raiz: str = "") -> str:
@@ -114,15 +117,12 @@ def pagina(titulo: str, cuerpo: str, descripcion: str = "", raiz: str = "") -> s
   <div class="bajo">
     <span>Software · sistemas de IA en producción</span>
     <span>Barcelona</span>
-    <span>Sin cookies · sin rastreo</span>
+    <nav><a href="/blog/">Escritos</a><a href="/cosas/">Cosas</a><a href="/sobre/">Sobre</a></nav>
   </div>
 {cuerpo}
   <div class="pie">
     <div>
-      <p class="cap">Cosas</p>
-      <div class="cosas">
-{chr(10).join(cosa(*c) for c in COSAS)}
-      </div>
+{bloque_cosas()}
     </div>
     <div class="fin">
       sergio@sgracia.es<br>
@@ -140,7 +140,7 @@ def cuerpo_portada(posts) -> str:
     filas = "\n".join(fila(p, i + 1) for i, p in enumerate(posts[:6]))
     if not filas:
         filas = """      <div class="fila">
-        <div class="f"><span class="num">00</span>—</div>
+        <div class="f"><span class="num">—</span>&nbsp;</div>
         <div><h3>Todavía no hay nada escrito</h3><p>La estructura está montada. El primer texto llegará cuando esté, no antes.</p></div>
       </div>"""
     return f"""  <div class="cuerpo">
@@ -159,7 +159,7 @@ def cuerpo_portada(posts) -> str:
 def cuerpo_blog(posts) -> str:
     filas = "\n".join(fila(p, i + 1) for i, p in enumerate(posts))
     if not filas:
-        filas = """      <div class="fila"><div class="f"><span class="num">00</span>—</div>
+        filas = """      <div class="fila"><div class="f"><span class="num">—</span>&nbsp;</div>
         <div><h3>Sin entradas</h3><p>Aquí aparecerán, de la más nueva a la más vieja.</p></div></div>"""
     return f"""  <div class="cuerpo">
     <div class="izq">
@@ -183,6 +183,19 @@ def cuerpo_entrada(p) -> str:
 
 
 def cuerpo_cosas() -> str:
+    if not COSAS:
+        return """  <div class="cuerpo">
+    <div class="izq">
+      <p class="cap">Cosas</p>
+      <p>Aquí irán las herramientas propias, cada una con su estado real: en vivo, uso propio o en curso.</p>
+      <p>De momento está vacío. Se llenará cuando haya algo que merezca estar.</p>
+      <p><a href="/">Volver a la portada</a></p>
+    </div>
+    <div class="der">
+      <div class="fila"><div class="f"><span class="num">—</span>&nbsp;</div>
+        <div><h3>Nada publicado aún</h3><p>Un escaparate sin estado es una lista de deseos. Cuando haya algo, aparecerá aquí con su fecha.</p></div></div>
+    </div>
+  </div>"""
     filas = "\n".join(
         f"""      <div class="fila"><div class="f"><span class="num">0{i+1}</span>{'en vivo' if vivo else 'propio'}</div>
         <div><h3>{html.escape(n)}</h3><p>{html.escape(d)}</p></div></div>"""
