@@ -1,3 +1,9 @@
 _site/
 __pycache__/
 .DS_Store
+*.png
+*.pdf
+preview-*
+compilada-*
+post-v*
+home-final*
