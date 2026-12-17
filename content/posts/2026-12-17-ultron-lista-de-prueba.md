@@ -18,7 +18,7 @@ El modelo es de los que me gustan: cuatro fuerzas que se pelean entre sí.
 - **Recursos:** más investigadores y más cómputo empujan, pero cada vez menos por unidad añadida.
 - **Ideas:** se agotan. Lo fácil se encuentra primero, y lo que queda es más difícil.
 - **Automatización:** la IA se hace cargo de una parte creciente del trabajo de investigación. Es el bucle que se retroalimenta a sí mismo.
-- **El eslabón débil:** el progreso no es uniforme. Programar y las matemáticas mejoran rápido, pero otras cosas —el criterio, por ejemplo— no.
+- **El eslabón débil:** el progreso no es uniforme. Programar y las matemáticas mejoran rápido, pero otras cosas (el criterio, por ejemplo) no.
 
 Ese último punto es el que casi nadie cita y el que explica la película. El progreso total no lo marca el eslabón que más rápido avanza, sino el que menos. El freno.
 

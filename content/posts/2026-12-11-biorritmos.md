@@ -11,7 +11,7 @@ Diez segundos después su hermano me avisa de que se ha atascado y la ha liado p
 
 En esos diez segundos de reloj no he aprendido nada nuevo ni me he vuelto más tonto. Lo único que ha cambiado es cómo me siento. Y eso, cuando la vorágine del FOMO se dispara, no lo tiene en cuenta nadie: todo se reduce a la velocidad de los modelos, al último benchmark, a la empresa que por fin se ha puesto las pilas. Nunca a que la opinión sobre uno mismo cambia cada diez segundos y sin avisar. Los modelos tardan lo que tarden; mi veredicto cambia más rápido que un semáforo.
 
-El carrusel fue tal —euforia, hundimiento, euforia— que el Pebble se puso a pitar con un "¿va todo bien?". Pues según.
+El carrusel fue tal (euforia, hundimiento, euforia) que el Pebble se puso a pitar con un "¿va todo bien?". Pues según.
 
 ![El Pebble, testigo objetivo: rango del día, 64–127 BPM.](/img/pebble.jpg)
 
