@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Generador estático de sgracia.es — solo biblioteca estándar (diseño cartel)."""
+import hashlib
 import html
 import re
 import shutil
@@ -9,6 +10,7 @@ from pathlib import Path
 RAIZ = Path(__file__).parent
 SALIDA = RAIZ / "_site"
 DOMINIO = "https://sgracia.es"
+CSS_V = hashlib.sha1((Path(__file__).parent / "style.css").read_bytes()).hexdigest()[:8]
 
 MESES = {"01": "ene", "02": "feb", "03": "mar", "04": "abr", "05": "may", "06": "jun",
          "07": "jul", "08": "ago", "09": "sep", "10": "oct", "11": "nov", "12": "dic"}
@@ -114,7 +116,7 @@ def pagina(titulo: str, cuerpo: str, descripcion: str = "", raiz: str = "") -> s
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(titulo)}</title>
 <meta name="description" content="{html.escape(descripcion or 'Sistemas de IA en producción y lo que se rompe por el camino.')}">
-<link rel="stylesheet" href="{raiz}style.css">
+<link rel="stylesheet" href="{raiz}style.css?v={CSS_V}">
 <link rel="alternate" type="application/rss+xml" title="sgracia.es" href="{raiz}feed.xml">
 </head>
 <body>
