@@ -23,6 +23,7 @@ def fecha_corta(iso: str) -> str:
 
 def inline(t: str) -> str:
     t = html.escape(t)
+    t = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", r'<img src="\2" alt="\1" loading="lazy">', t)
     t = re.sub(r"`([^`]+)`", r"<code>\1</code>", t)
     t = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", t)
     t = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", t)
@@ -36,7 +37,14 @@ def md_a_html(texto: str) -> str:
         b = bloque.strip()
         if not b:
             continue
-        if b.startswith("## "):
+        m_img = re.match(r"^!\[([^\]]*)\]\(([^)]+)\)$", b)
+        if m_img:
+            if en_lista:
+                salida.append("</ul>"); en_lista = False
+            alt, src = m_img.group(1), m_img.group(2)
+            pie = f"<figcaption>{inline(alt)}</figcaption>" if alt else ""
+            salida.append(f'<figure><img src="{html.escape(src)}" alt="{html.escape(alt)}" loading="lazy">{pie}</figure>')
+        elif b.startswith("## "):
             if en_lista:
                 salida.append("</ul>"); en_lista = False
             salida.append(f"<h2>{inline(b[3:])}</h2>")
@@ -261,6 +269,8 @@ def main():
         pagina("Sobre · sgracia.es", cuerpo_sobre(), raiz="../"), encoding="utf-8")
     (SALIDA / "feed.xml").write_text(feed(posts), encoding="utf-8")
     shutil.copy(RAIZ / "style.css", SALIDA / "style.css")
+    if (RAIZ / "img").exists():
+        shutil.copytree(RAIZ / "img", SALIDA / "img", dirs_exist_ok=True)
     print(f"compilado: {len(posts)} entradas → {SALIDA}")
 
 

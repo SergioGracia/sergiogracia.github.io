@@ -13,4 +13,6 @@ En esos diez segundos de reloj no he aprendido nada nuevo ni me he vuelto más t
 
 El carrusel fue tal —euforia, hundimiento, euforia— que el Pebble se puso a pitar con un "¿va todo bien?". Pues según.
 
+![El Pebble, testigo objetivo: rango del día, 64–127 BPM.](/img/pebble.jpg)
+
 He decidido una cosa: no decidir nada sobre mí en el minuto en que el sistema me sorprende, ni para bien ni para mal. Diez minutos de espera dan para ver lo que hay de verdad encima de la mesa, y casi siempre resulta más aburrido y bastante menos divertido de contar.
