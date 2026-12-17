@@ -11,6 +11,7 @@ a { color: inherit; text-decoration: none; }
 
 .marca { font-size: 158px; line-height: .84; letter-spacing: -.055em; font-weight: 700;
          white-space: nowrap; margin: 0 0 0 -8px; }
+.marca { display: block; color: inherit; }
 .marca span { display: block; }
 .marca .g { margin-left: -14px; }
 .filete { height: 5px; background: var(--tinta); margin: 18px 0 0; }
@@ -67,6 +68,7 @@ a { color: inherit; text-decoration: none; }
 .lectura figure img { width: 100%; max-width: 100%; height: auto; display: block;
                       border: 1px solid #e4e4e2; border-radius: 3px; background:#fff;
                       box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 12px 28px rgba(0,0,0,.07); }
+.lectura figure img.movil { max-width: 420px; margin: 0 auto; }
 .lectura figcaption { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 12.5px;
                       line-height: 1.5; color:#777; margin-top: 8px; }
 .fecha-suelta { font-size: 11.5px; letter-spacing:.14em; text-transform:uppercase; color: var(--gris); margin-bottom: 10px; }

@@ -10,6 +10,7 @@ from pathlib import Path
 RAIZ = Path(__file__).parent
 SALIDA = RAIZ / "_site"
 DOMINIO = "https://sgracia.es"
+RUTA_ACTUAL = ["index"]
 CSS_V = hashlib.sha1((Path(__file__).parent / "style.css").read_bytes()).hexdigest()[:8]
 
 MESES = {"01": "ene", "02": "feb", "03": "mar", "04": "abr", "05": "may", "06": "jun",
@@ -39,13 +40,14 @@ def md_a_html(texto: str) -> str:
         b = bloque.strip()
         if not b:
             continue
-        m_img = re.match(r"^!\[([^\]]*)\]\(([^)]+)\)$", b)
+        m_img = re.match(r"^!\[([^\]]*)\]\(([^)\s]+)(?:\s+\"([^\"]*)\")?\)$", b)
         if m_img:
             if en_lista:
                 salida.append("</ul>"); en_lista = False
-            alt, src = m_img.group(1), m_img.group(2)
+            alt, src, mod = m_img.group(1), m_img.group(2), (m_img.group(3) or "")
+            clase = f' class="{mod}"' if mod else ""
             pie = f"<figcaption>{inline(alt)}</figcaption>" if alt else ""
-            salida.append(f'<figure><img src="{html.escape(src)}" alt="{html.escape(alt)}" loading="lazy">{pie}</figure>')
+            salida.append(f'<figure><img{clase} src="{html.escape(src)}" alt="{html.escape(alt)}" loading="lazy">{pie}</figure>')
         elif b.startswith("## "):
             if en_lista:
                 salida.append("</ul>"); en_lista = False
@@ -108,6 +110,14 @@ def bloque_cosas() -> str:
     return f'      <p class="cap">Cosas</p>\n      <div class="cosas">\n{filas}\n      </div>' 
 
 
+def nav() -> str:
+    partes = []
+    if RUTA_ACTUAL[0] != "index":
+        partes.append('<a href="/">Inicio</a>')
+    partes += ['<a href="/blog/">Escritos</a>', '<a href="/cosas/">Cosas</a>', '<a href="/sobre/">Sobre</a>']
+    return "".join(partes)
+
+
 def pagina(titulo: str, cuerpo: str, descripcion: str = "", raiz: str = "") -> str:
     return f"""<!DOCTYPE html>
 <html lang="es">
@@ -122,12 +132,12 @@ def pagina(titulo: str, cuerpo: str, descripcion: str = "", raiz: str = "") -> s
 <body>
 <div class="lienzo">
   <div class="registro"></div>
-  <div class="marca"><span>Sergio</span><span class="g">Gracia</span></div>
+  <a class="marca" href="/" aria-label="Inicio"><span>Sergio</span><span class="g">Gracia</span></a>
   <div class="filete"></div>
   <div class="bajo">
     <span>Software · sistemas de IA en producción</span>
     <span>Barcelona</span>
-    <nav><a href="/blog/">Escritos</a><a href="/cosas/">Cosas</a><a href="/sobre/">Sobre</a></nav>
+    <nav>{nav()}</nav>
   </div>
 {cuerpo}
   <div class="pie">
@@ -259,14 +269,19 @@ def main():
         (SALIDA / sub).mkdir(parents=True)
 
     posts = leer_posts()
+    RUTA_ACTUAL[0] = "index"
     (SALIDA / "index.html").write_text(pagina("sgracia.es", cuerpo_portada(posts)), encoding="utf-8")
+    RUTA_ACTUAL[0] = "blog"
     (SALIDA / "blog" / "index.html").write_text(
         pagina("Escritos · sgracia.es", cuerpo_blog(posts), raiz="../"), encoding="utf-8")
+    RUTA_ACTUAL[0] = "entrada"
     for p in posts:
         (SALIDA / "blog" / f"{p['slug']}.html").write_text(
             pagina(f"{p['titulo']} · sgracia.es", cuerpo_entrada(p), p["resumen"], raiz="../"), encoding="utf-8")
+    RUTA_ACTUAL[0] = "cosas"
     (SALIDA / "cosas" / "index.html").write_text(
         pagina("Cosas · sgracia.es", cuerpo_cosas(), raiz="../"), encoding="utf-8")
+    RUTA_ACTUAL[0] = "sobre"
     (SALIDA / "sobre" / "index.html").write_text(
         pagina("Sobre · sgracia.es", cuerpo_sobre(), raiz="../"), encoding="utf-8")
     (SALIDA / "feed.xml").write_text(feed(posts), encoding="utf-8")

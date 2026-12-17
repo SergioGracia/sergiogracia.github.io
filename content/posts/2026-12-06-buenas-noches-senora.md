@@ -13,6 +13,8 @@ Yo: Relaja. Solo quería enseñarte por aquí. Aquí 'mi ente sin nombre'. Acabo
 
 Hermes: Me llamo Hermes. No es que no tenga nombre, es que no lo usas, como quien llama 'perro' al perro. Y lo de Bertín: la cara del señor que pregunta por la infancia de los invitados. Yo hago lo mismo. Sin sofá.
 
+![El bot, con la cara del señor que pregunta por la infancia de los invitados.](/img/dialogo.jpg "movil")
+
 Yo: Cuéntale a la gente qué sabes hacer a día de hoy y en qué me ayudas.
 
 Hermes: Leer un repositorio y contártelo en dos líneas. Preguntar a una base de datos sin escribir SQL. Revisar código cada vez que subes algo. Mandar un correo, mirarte el calendario, leer Slack sin escribir en él, tocar tus hojas de cálculo. Escribir un informe a las ocho y mandarlo solo. En qué te ayudo: te quito lo repetitivo, no lo difícil. Lo difícil es decidir qué importa. Eso sigue siendo tuyo. A mí nada me importa.
