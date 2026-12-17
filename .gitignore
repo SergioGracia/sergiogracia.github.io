@@ -2,6 +2,9 @@ _site/
 __pycache__/
 .DS_Store
 *.png
+!img/favicon-32.png
+!img/favicon-512.png
+!img/apple-touch-icon.png
 *.pdf
 preview-*
 compilada-*
