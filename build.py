@@ -193,12 +193,25 @@ def cuerpo_blog(posts) -> str:
   </div>"""
 
 
-def cuerpo_entrada(p) -> str:
+def nav_entradas(anterior, siguiente) -> str:
+    if not anterior and not siguiente:
+        return ""
+    izq = ''
+    der = ''
+    if anterior:
+        izq = f'<a href="/blog/{anterior["slug"]}.html"><span class="et">Anterior</span><span class="ti">{html.escape(anterior["titulo"])}</span></a>'
+    if siguiente:
+        der = f'<a class="sig" href="/blog/{siguiente["slug"]}.html"><span class="et">Siguiente</span><span class="ti">{html.escape(siguiente["titulo"])}</span></a>'
+    return f'  <nav class="nav-entradas">{izq}{der}</nav>\n'
+
+
+def cuerpo_entrada(p, anterior=None, siguiente=None) -> str:
     return f"""  <div class="lectura">
     <p class="fecha-suelta">{fecha_corta(p['fecha'])}</p>
     <h1>{html.escape(p['titulo'])}</h1>
     <p class="entradilla">{html.escape(p['resumen'])}</p>
 {md_a_html(p['cuerpo'])}
+    {nav_entradas(anterior, siguiente)}
   </div>"""
 
 
@@ -275,9 +288,12 @@ def main():
     (SALIDA / "blog" / "index.html").write_text(
         pagina("Escritos · sgracia.es", cuerpo_blog(posts), raiz="../"), encoding="utf-8")
     RUTA_ACTUAL[0] = "entrada"
-    for p in posts:
+    for i, p in enumerate(posts):
+        anterior = posts[i + 1] if i + 1 < len(posts) else None
+        siguiente = posts[i - 1] if i > 0 else None
         (SALIDA / "blog" / f"{p['slug']}.html").write_text(
-            pagina(f"{p['titulo']} · sgracia.es", cuerpo_entrada(p), p["resumen"], raiz="../"), encoding="utf-8")
+            pagina(f"{p['titulo']} · sgracia.es", cuerpo_entrada(p, anterior, siguiente),
+                   p["resumen"], raiz="../"), encoding="utf-8")
     RUTA_ACTUAL[0] = "cosas"
     (SALIDA / "cosas" / "index.html").write_text(
         pagina("Cosas · sgracia.es", cuerpo_cosas(), raiz="../"), encoding="utf-8")
