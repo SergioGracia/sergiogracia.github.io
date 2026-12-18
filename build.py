@@ -34,6 +34,29 @@ def inline(t: str) -> str:
     return t
 
 
+def _tabla(bloque: str) -> str:
+    lineas = [l.strip() for l in bloque.strip().splitlines() if l.strip()]
+    cab = [c.strip() for c in lineas[0].strip("|").split("|")]
+    filas = []
+    for l in lineas[2:]:
+        celdas = [c.strip() for c in l.strip("|").split("|")]
+        filas.append("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in celdas) + "</tr>")
+    thead = "<tr>" + "".join(f"<th>{inline(c)}</th>" for c in cab) + "</tr>"
+    return f'<table class="tabla"><thead>{thead}</thead><tbody>{"".join(filas)}</tbody></table>'
+
+
+def _ficha(bloque: str) -> str:
+    celdas = []
+    for linea in bloque.strip().splitlines()[1:]:
+        if linea.strip().startswith(":::") or ":" not in linea:
+            continue
+        k, v = linea.split(":", 1)
+        if not k.strip() or not v.strip():
+            continue
+        celdas.append(f"<div><dt>{inline(k.strip())}</dt><dd>{inline(v.strip())}</dd></div>")
+    return f'<dl class="ficha">{"".join(celdas)}</dl>'
+
+
 def md_a_html(texto: str) -> str:
     salida, en_lista = [], False
     for bloque in re.split(r"\n{2,}", texto.strip()):
@@ -41,7 +64,15 @@ def md_a_html(texto: str) -> str:
         if not b:
             continue
         m_img = re.match(r"^!\[([^\]]*)\]\(([^)\s]+)(?:\s+\"([^\"]*)\")?\)$", b)
-        if m_img:
+        if b.startswith(":::") and b.splitlines()[0].strip().startswith("::: ficha"):
+            if en_lista:
+                salida.append("</ul>"); en_lista = False
+            salida.append(_ficha(b))
+        elif b.startswith("|") and len(b.splitlines()) > 1 and re.match(r"^\|[\s:\-|]+\|$", b.splitlines()[1].strip()):
+            if en_lista:
+                salida.append("</ul>"); en_lista = False
+            salida.append(_tabla(b))
+        elif m_img:
             if en_lista:
                 salida.append("</ul>"); en_lista = False
             alt, src, mod = m_img.group(1), m_img.group(2), (m_img.group(3) or "")
@@ -104,9 +135,12 @@ def cosa(nombre, desc, vivo):
 
 
 def bloque_cosas() -> str:
-    if not COSAS:
+    cosas = leer_cosas()
+    if not cosas:
         return '      <p class="cap">Sin cosas todavía</p>'
-    filas = "\n".join(cosa(*c) for c in COSAS)
+    filas = "\n".join(
+        f'<p><a href="/cosas/{c["slug"]}/">{html.escape(c["titulo"])}</a> <span class="est">{html.escape(c["estado"])}</span></p>'
+        for c in cosas)
     return f'      <p class="cap">Cosas</p>\n      <div class="cosas">\n{filas}\n      </div>' 
 
 
@@ -218,8 +252,50 @@ def cuerpo_entrada(p, anterior=None, siguiente=None) -> str:
   </div>"""
 
 
-def cuerpo_cosas() -> str:
-    if not COSAS:
+def leer_cosas():
+    cosas = []
+    carpeta = RAIZ / "content" / "cosas"
+    if not carpeta.exists():
+        return []
+    for fichero in sorted(carpeta.glob("*.md")):
+        crudo = fichero.read_text(encoding="utf-8")
+        meta, _, cuerpo = crudo.partition("\n---\n")
+        datos = {}
+        for linea in meta.splitlines():
+            if ":" in linea:
+                k, v = linea.split(":", 1)
+                datos[k.strip()] = v.strip().strip('"')
+        cosas.append({
+            "slug": fichero.stem,
+            "titulo": datos.get("titulo", fichero.stem),
+            "tipo": datos.get("tipo", "juguete"),
+            "estado": datos.get("estado", "en curso"),
+            "fecha": datos.get("fecha", "2026-01-01"),
+            "resumen": datos.get("resumen", ""),
+            "orden": int(datos.get("orden", "100")),
+            "cuerpo": cuerpo.strip(),
+        })
+    return sorted(cosas, key=lambda c: (c["tipo"] != "sistema", c["orden"], c["fecha"]), reverse=False)
+
+
+def fila_sistema(c) -> str:
+    return f"""      <div class="fila">
+        <div class="f"><span class="est">{html.escape(c['estado'])}</span></div>
+        <div><h3><a href="/cosas/{c['slug']}/">{html.escape(c['titulo'])}</a></h3>
+          <p>{html.escape(c['resumen'])}</p></div>
+      </div>"""
+
+
+def fila_juguete(c) -> str:
+    return f"""      <div class="fila juguete">
+        <div class="f">{fecha_corta(c['fecha'])}</div>
+        <div><h3><a href="/cosas/{c['slug']}/">{html.escape(c['titulo'])}</a></h3>
+          <p>{html.escape(c['resumen'])}</p></div>
+      </div>"""
+
+
+def cuerpo_cosas(cosas) -> str:
+    if not cosas:
         return """  <div class="cuerpo">
     <div class="izq">
       <p class="cap">Cosas</p>
@@ -232,19 +308,35 @@ def cuerpo_cosas() -> str:
         <div><h3>Nada publicado aún</h3><p>Un escaparate sin estado es una lista de deseos. Cuando haya algo, aparecerá aquí con su fecha.</p></div></div>
     </div>
   </div>"""
-    filas = "\n".join(
-        f"""      <div class="fila"><div class="f"><span class="num">0{i+1}</span>{'en vivo' if vivo else 'propio'}</div>
-        <div><h3>{html.escape(n)}</h3><p>{html.escape(d)}</p></div></div>"""
-        for i, (n, d, vivo) in enumerate(COSAS))
+    sistemas = [c for c in cosas if c["tipo"] == "sistema"]
+    juguetes = [c for c in cosas if c["tipo"] != "sistema"]
+    bloques = []
+    if sistemas:
+        bloques.append('      <p class="cap">Sistemas</p>\n      <p class="nota">Los gordos. Varias piezas, estado que persiste y la capacidad de romperse a las tres de la mañana.</p>')
+        bloques.extend(fila_sistema(c) for c in sistemas)
+    if juguetes:
+        bloques.append('      <p class="cap">Herramientas y juguetes</p>\n      <p class="nota">Una idea, una pantalla, se publica y se comparte. Si se rompe, no pasa nada.</p>')
+        bloques.extend(fila_juguete(c) for c in juguetes)
+    filas = "\n".join(bloques)
     return f"""  <div class="cuerpo">
     <div class="izq">
       <p class="cap">Cosas</p>
-      <p>Herramientas propias, con su estado real. Si algo está roto, se queda aquí con la fecha del último intento.</p>
+      <p>Lo que he construido y sigue en pie, con su estado real. Si algo está roto, se queda aquí con la fecha del último intento.</p>
       <p><a href="/">Volver a la portada</a></p>
     </div>
     <div class="der">
 {filas}
     </div>
+  </div>"""
+
+
+def cuerpo_cosa(c) -> str:
+    return f"""  <div class="lectura">
+    <p class="fecha-suelta">{'Sistema' if c['tipo'] == 'sistema' else 'Juguete'} · {html.escape(c['estado'])}</p>
+    <h1>{html.escape(c['titulo'])}</h1>
+    <p class="entradilla">{html.escape(c['resumen'])}</p>
+{md_a_html(c['cuerpo'])}
+    <nav class="nav-entradas"><a href="/cosas/"><span class="et">Volver</span><span class="ti">Todas las cosas</span></a></nav>
   </div>"""
 
 
@@ -298,8 +390,16 @@ def main():
             pagina(f"{p['titulo']} · sgracia.es", cuerpo_entrada(p, anterior, siguiente),
                    p["resumen"], raiz="../"), encoding="utf-8")
     RUTA_ACTUAL[0] = "cosas"
+    cosas = leer_cosas()
     (SALIDA / "cosas" / "index.html").write_text(
-        pagina("Cosas · sgracia.es", cuerpo_cosas(), raiz="../"), encoding="utf-8")
+        pagina("Cosas · sgracia.es", cuerpo_cosas(cosas), raiz="../"), encoding="utf-8")
+    RUTA_ACTUAL[0] = "cosa"
+    for c in cosas:
+        destino = SALIDA / "cosas" / c["slug"]
+        destino.mkdir(parents=True, exist_ok=True)
+        (destino / "index.html").write_text(
+            pagina(f"{c['titulo']} · sgracia.es", cuerpo_cosa(c), c["resumen"], raiz="../../"),
+            encoding="utf-8")
     RUTA_ACTUAL[0] = "sobre"
     (SALIDA / "sobre" / "index.html").write_text(
         pagina("Sobre · sgracia.es", cuerpo_sobre(), raiz="../"), encoding="utf-8")
