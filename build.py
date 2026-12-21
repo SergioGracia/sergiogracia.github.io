@@ -406,6 +406,8 @@ def main():
     (SALIDA / "feed.xml").write_text(feed(posts), encoding="utf-8")
     shutil.copy(RAIZ / "style.css", SALIDA / "style.css")
     shutil.copy(RAIZ / "favicon.svg", SALIDA / "favicon.svg")
+    if (RAIZ / "static").exists():
+        shutil.copytree(RAIZ / "static", SALIDA, dirs_exist_ok=True)
     if (RAIZ / "img").exists():
         shutil.copytree(RAIZ / "img", SALIDA / "img", dirs_exist_ok=True)
     print(f"compilado: {len(posts)} entradas → {SALIDA}")
