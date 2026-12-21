@@ -236,7 +236,7 @@ function pintar(sitios, origen) {
   const base = conNombre.length >= 3 ? conNombre : candidatos;
   const tres = aleatorio(base, 3);
 
-  $("estado").textContent = `${candidatos.length} sitios (${origen}) para «${CONDICIONES[cond].nombre}» en ${CIUDADES[ciudad].nombre}. Tres de ellos:`;
+  $("estado").textContent = `${candidatos.length} sitios (${origen}) para "${CONDICIONES[cond].nombre}" en ${CIUDADES[ciudad].nombre}. Tres de ellos:`;
   $("lista").innerHTML = tres.map((s, i) => `
     <li>
       <div class="num">0${i + 1}</div>
