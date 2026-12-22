@@ -177,6 +177,7 @@ def pagina(titulo: str, cuerpo: str, descripcion: str = "", raiz: str = "") -> s
 <link rel="alternate" type="application/rss+xml" title="sgracia.es" href="{raiz}feed.xml">
 </head>
 <body>
+<div class="marcas" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="lienzo">
   <div class="registro"></div>
   <a class="marca" href="/" aria-label="Inicio"><span>Sergio</span><span class="g">Gracia</span></a>

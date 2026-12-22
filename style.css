@@ -1,7 +1,7 @@
 :root { --tinta:#c8102e; --negro:#111; --gris:#777; }
 
 * { box-sizing: border-box; }
-html, body { margin:0; padding:0; background:#fff; color:#111; }
+html, body { margin:0; padding:0; background:#fbfaf7; color:#111; }
 body { font-family: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif; -webkit-font-smoothing:antialiased; }
 a { color: inherit; text-decoration: none; }
 
@@ -140,6 +140,15 @@ a { color: inherit; text-decoration: none; }
 @keyframes latido { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 .pie .cosas .v:before { animation: latido 3.5s ease-in-out infinite; }
 
+
+/* marcas de corte: prueba de imprenta */
+.marcas { position: fixed; inset: 14px; pointer-events: none; z-index: 5; }
+.marcas i { position: absolute; width: 14px; height: 14px; border: 0 solid #d9d5cc; }
+.marcas i:nth-child(1) { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
+.marcas i:nth-child(2) { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
+.marcas i:nth-child(3) { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
+.marcas i:nth-child(4) { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
+
 @media (max-width: 900px) {
   html { -webkit-text-size-adjust: 100%; }
   .lienzo { padding: 18px 18px 0; }
@@ -171,6 +180,7 @@ a { color: inherit; text-decoration: none; }
   .lectura .entradilla { font-size: 16px; margin-bottom: 20px; padding-bottom: 14px; }
   .lectura p { font-size: 17px; line-height: 1.62; margin-bottom: 16px; }
   .lectura blockquote { font-size: 17.5px; }
+  .marcas { display: none; }
   .lectura .ficha { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .lectura .ficha dd { font-size: 17px; }
   .lectura .tabla { font-size: 13px; display:block; overflow-x:auto; white-space: nowrap; }
