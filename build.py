@@ -79,6 +79,15 @@ def md_a_html(texto: str) -> str:
             clase = f' class="{mod}"' if mod else ""
             pie = f"<figcaption>{inline(alt)}</figcaption>" if alt else ""
             salida.append(f'<figure><img{clase} src="{html.escape(src)}" alt="{html.escape(alt)}" loading="lazy">{pie}</figure>')
+        elif b.startswith("!video"):
+            if en_lista:
+                salida.append("</ul>"); en_lista = False
+            m = re.match(r"!video\(([^)\s]+)\)\s*(.*)", b, re.S)
+            if m:
+                txt = m.group(2).strip()
+                pie = f"<figcaption>{inline(txt)}</figcaption>" if txt else ""
+                salida.append('<figure class="cine"><video src="' + html.escape(m.group(1)) +
+                              '" autoplay loop muted playsinline preload="metadata"></video>' + pie + '</figure>')
         elif b.startswith("## "):
             if en_lista:
                 salida.append("</ul>"); en_lista = False
