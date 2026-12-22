@@ -35,6 +35,7 @@ a { color: inherit; text-decoration: none; }
 .fila h3 a:hover { border-bottom: 2px solid var(--tinta); }
 .fila p { font-size: 13.5px; line-height:1.5; color:#444; margin:0; }
 .fila:first-child h3 { border-bottom: 3px solid var(--tinta); display:inline-block; padding-bottom: 3px; }
+.fila:first-child h3 a:hover { border-bottom: 0; }
 
 .pie { display:grid; grid-template-columns: 300px 1fr; gap: 40px; margin: 44px -44px 0; align-items:end;
        background: var(--negro); color:#f2f2f2; padding: 26px 44px 30px; }
