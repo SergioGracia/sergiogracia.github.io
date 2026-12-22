@@ -254,14 +254,34 @@ def nav_entradas(anterior, siguiente) -> str:
     return f'  <nav class="nav-entradas">{izq}{der}</nav>\n'
 
 
+PROGRESO_JS = """<script>
+(function () {
+  var barra = document.getElementById("progreso");
+  if (!barra) return;
+  function medir() {
+    var d = document.documentElement;
+    var max = d.scrollHeight - d.clientHeight;
+    var p = max > 0 ? (window.scrollY || d.scrollTop) / max : 0;
+    barra.style.width = (Math.min(1, Math.max(0, p)) * 100) + "%";
+  }
+  addEventListener("scroll", medir, { passive: true });
+  addEventListener("resize", medir);
+  medir();
+})();
+</script>"""
+
+
 def cuerpo_entrada(p, anterior=None, siguiente=None) -> str:
-    return f"""  <div class="lectura">
+    cuerpo = f"""  <div id="progreso" aria-hidden="true"></div>
+  <div class="lectura">
     <p class="fecha-suelta">{fecha_corta(p['fecha'])}</p>
     <h1>{html.escape(p['titulo'])}</h1>
     <p class="entradilla">{html.escape(p['resumen'])}</p>
 {md_a_html(p['cuerpo'])}
     {nav_entradas(anterior, siguiente)}
-  </div>"""
+  </div>
+"""
+    return cuerpo + PROGRESO_JS + "\n"
 
 
 def leer_cosas():
