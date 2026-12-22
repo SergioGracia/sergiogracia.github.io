@@ -130,11 +130,12 @@ def leer_posts():
     return sorted(posts, key=lambda p: p["fecha"], reverse=True)
 
 
-def fila(p, i, ultima=False):
+def fila(p, numero, ultima=False):
     return f"""      <div class="fila">
-        <div class="f"><span class="num">{i:02d}</span>{fecha_corta(p['fecha'])}</div>
+        <div class="f"><span class="num">{numero:02d}</span>{fecha_corta(p['fecha'])}</div>
         <div><h3><a href="/blog/{p['slug']}.html">{html.escape(p['titulo'])}</a></h3>
-          <p>{html.escape(p['resumen'])}</p></div>
+          <p>{html.escape(p['resumen'])}</p>
+          <p class="leer"><a href="/blog/{p['slug']}.html">Leer entrada</a></p></div>
       </div>"""
 
 
@@ -203,7 +204,8 @@ def pagina(titulo: str, cuerpo: str, descripcion: str = "", raiz: str = "") -> s
 
 
 def cuerpo_portada(posts) -> str:
-    filas = "\n".join(fila(p, i + 1) for i, p in enumerate(posts[:6]))
+    total = len(posts)
+    filas = "\n".join(fila(p, total - i) for i, p in enumerate(posts[:6]))
     if not filas:
         filas = """      <div class="fila">
         <div class="f"><span class="num">—</span>&nbsp;</div>
@@ -223,7 +225,8 @@ def cuerpo_portada(posts) -> str:
 
 
 def cuerpo_blog(posts) -> str:
-    filas = "\n".join(fila(p, i + 1) for i, p in enumerate(posts))
+    total = len(posts)
+    filas = "\n".join(fila(p, total - i) for i, p in enumerate(posts))
     if not filas:
         filas = """      <div class="fila"><div class="f"><span class="num">—</span>&nbsp;</div>
         <div><h3>Sin entradas</h3><p>Aquí aparecerán, de la más nueva a la más vieja.</p></div></div>"""
