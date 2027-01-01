@@ -1,7 +1,18 @@
-:root { --tinta:#c8102e; --negro:#111; --gris:#777; }
+:root {
+  /* papel y tinta: identidad de la casa */
+  --tinta: #B4471F;      /* acento: una sola cosa por página */
+  --negro: #1B2430;      /* fondo */
+  --papel: #FBFAF5;      /* texto principal */
+  --sec:   #D7D2C6;      /* texto secundario */
+  --gris:  #9A9689;      /* apagado, metadatos */
+  --borde: #38455A;      /* filetes */
+  --hondo: #141C26;      /* franjas */
+}
+@font-face { font-family: "EB Garamond"; src: url("fuente/garamond.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Inter Local"; src: url("fuente/inter400.ttf") format("truetype"); font-weight: 400; font-display: swap; }
 
 * { box-sizing: border-box; }
-html, body { margin:0; padding:0; background:#fbfaf7; color:#111; }
+html, body { margin:0; padding:0; background:var(--negro); color:var(--papel); }
 body { font-family: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif; -webkit-font-smoothing:antialiased; }
 a { color: inherit; text-decoration: none; }
 
@@ -184,4 +195,78 @@ a { color: inherit; text-decoration: none; }
   .lectura .ficha { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .lectura .ficha dd { font-size: 17px; }
   .lectura .tabla { font-size: 13px; display:block; overflow-x:auto; white-space: nowrap; }
+}
+
+
+/* ============================================================
+   Tema tinta: fondo oscuro, Garamond, filetes apagados
+   ============================================================ */
+
+.marca { font-family: "EB Garamond", Georgia, serif; font-weight: 400; letter-spacing: -.035em; }
+.fila h3, .lectura h1, .nav-entradas .ti { font-family: "EB Garamond", Georgia, serif; font-weight: 400; }
+.lectura p, .lectura li, .lectura blockquote { font-family: "EB Garamond", Georgia, serif; }
+.lectura p, .lectura li { font-size: 20.5px; line-height: 1.68; color: #EFEBE1; }
+.lectura h1 { font-size: 50px; line-height: 1.08; letter-spacing: -.015em; color: var(--papel); }
+.lectura blockquote { font-size: 22px; line-height: 1.5; color: var(--papel); border-left: 3px solid var(--tinta); }
+.lectura .entradilla { color: var(--sec); border-bottom: 1px solid var(--borde); }
+
+.registro { background: var(--borde); height: 1px; }
+.filete { height: 4px; width: 110px; background: var(--tinta); }
+.bajo { color: var(--gris); }
+.bajo nav a:hover { color: var(--tinta); border-color: var(--tinta); }
+
+.izq p { color: var(--sec); }
+.cap { color: var(--gris); }
+.izq a { border-bottom: 1px solid var(--borde); }
+
+.der { border-left: 1px solid var(--borde); }
+.fila { border-top: 1px solid var(--borde); }
+.fila:last-child { border-bottom: 1px solid var(--borde); }
+.fila .f { color: var(--gris); }
+.fila .num { color: var(--gris); }
+.fila .f .num { display: block; margin-bottom: 4px; }
+.fila h3 { color: var(--papel); }
+.fila h3 a:hover { border-bottom: 2px solid var(--tinta); }
+.fila p { color: var(--sec); }
+.fila:first-child h3 { border-bottom: 3px solid var(--tinta); }
+.fila .leer a { color: var(--papel); border-bottom: 1.5px solid var(--papel); }
+.fila .leer a:hover { color: var(--tinta); border-bottom-color: var(--tinta); }
+
+.pie { background: var(--hondo); border-top: 1px solid var(--borde); }
+.pie .cosas { color: var(--sec); }
+.pie .cosas b { color: var(--papel); }
+.pie .fin { color: var(--gris); }
+.pie .fin a { border-bottom: 1px solid var(--borde); }
+
+.fecha-suelta, .nav-entradas .et { color: var(--gris); }
+.nav-entradas { border-top: 1px solid var(--borde); }
+.nav-entradas .ti { color: var(--papel); }
+.lectura figcaption, .lectura .cine figcaption, .nota { color: var(--gris); }
+.lectura a { background-image: linear-gradient(var(--tinta), var(--tinta)); }
+.lectura a:hover { color: var(--tinta); }
+
+.lectura pre { background: #223041; border: 1px solid var(--borde); color: #EFEBE1; }
+.lectura .ficha { background: var(--borde); border: 1px solid var(--borde); }
+.lectura .ficha > div { background: var(--hondo); }
+.lectura .ficha dt { color: var(--gris); }
+.lectura .ficha dd { color: var(--papel); }
+.lectura .tabla th { color: var(--gris); border-bottom: 2px solid var(--borde); }
+.lectura .tabla td { border-bottom: 1px solid var(--borde); color: #EFEBE1; }
+.lectura .tabla td:first-child { color: var(--papel); }
+.lectura .tabla tr:last-child td { border-bottom: 1px solid var(--borde); }
+
+.lectura figure img, .lectura .cine video {
+  border: 1px solid var(--borde); border-radius: 0; background: #0F151D;
+  box-shadow: none;
+}
+::selection { background: rgba(180,71,31,.35); color: var(--papel); }
+.marcas i { border-color: var(--borde); }
+:focus-visible { outline: 2px solid var(--tinta); }
+
+@media (max-width: 900px) {
+  .fila .f .num { display: inline-block; margin-bottom: 0; }
+  .bajo nav { border-bottom: 1px solid var(--borde); }
+  .der { border-top: 1px solid var(--borde); }
+  .lectura p, .lectura li { font-size: 18px; }
+  .lectura h1 { font-size: 30px; }
 }
