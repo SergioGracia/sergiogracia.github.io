@@ -19,6 +19,8 @@ Lo demás es acompañar: quién coge el teléfono un martes cuando aquello se ro
 
 Lo que de verdad separa es esto. El modelo no ejecuta nada: rellena un formulario y el código decide si eso se lanza, con las herramientas registradas y el hash fijado. Es aburrido, no luce en ninguna demo con música de fondo y es lo único que aguanta que venga alguien a auditar el proceso. Y las preguntas son siempre las mismas: qué no puede tocar, qué pasa cuando se equivoca y a quién hay que buscar el martes.
 
+Tengo el ejemplo en casa: [Estantería](/cosas/estanteria/), la app con la que mi hija lleva sus libros. La monté en un tren y lleva desde entonces peleándose con portadas que no existen, ediciones que no traen el número de páginas y libros a medias en dos móviles a la vez.
+
 (*De esto llevo semanas hablando poco: medir y validar, con el laboratorio de casa dedicado casi a eso. Una Raspberry, modelos pequeños, la misma tarea corrida diez veces y una libreta con lo que tarda, lo que cuesta y las veces que el resultado cambia sin que yo haya tocado nada. La mitad de las medidas dicen que el sistema es peor de lo que yo pensaba. Eso no lo sube nadie a Hacker News. Los números los enseño aquí cuando aguanten dos semanas más.*)
 
 ## Referencias
