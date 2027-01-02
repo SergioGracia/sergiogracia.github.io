@@ -303,3 +303,54 @@ a { color: inherit; text-decoration: none; }
   .bloque.portada { margin-top: 40px; padding-top: 20px; }
   .bloque h2 .mas { margin-left: 8px; }
 }
+
+
+/* ============================================================
+   Portada: destacado, lista densa y las cosas en la barra lateral
+   ============================================================ */
+
+.cuerpo.portada { display: block; }
+.destacado { border-top: 3px solid var(--tinta); padding-top: 18px; }
+.destacado .hero { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 44px;
+                   align-items: start; margin-top: 12px; }
+.destacado h2 { font-family: "EB Garamond", Georgia, serif; font-weight: 400; font-size: 46px;
+                line-height: 1.06; letter-spacing: -.015em; margin: 0 0 12px; }
+.destacado h2 a:hover { color: var(--tinta-clara); }
+.destacado .ent { font-family: "Source Serif 4", Georgia, serif; font-size: 19px; line-height: 1.55;
+                  color: var(--sec); margin: 0 0 14px; max-width: 60ch; }
+.destacado .meta { font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--gris); margin: 0; }
+.destacado .meta a { color: var(--tinta-clara); border-bottom: 1px solid var(--tinta); }
+.hero .lado { border-left: 1px solid var(--borde); padding-left: 24px; }
+.hero .lado .ahora { font-family: "Source Serif 4", Georgia, serif; font-size: 14.5px; line-height: 1.6;
+                     color: var(--sec); margin: 0 0 20px; }
+.hero .lado .ahora p { margin: 0 0 10px; }
+.hero .lado .quien { font-size: 13px; line-height: 1.55; color: var(--gris); margin: 0; }
+.dos { display: grid; grid-template-columns: 1.55fr 1fr; gap: 44px; margin-top: 40px; }
+.tit-sec { font-family: "EB Garamond", Georgia, serif; font-weight: 400; font-size: 26px; line-height: 1.1;
+           margin: 0; padding: 14px 0 12px; border-top: 1px solid var(--borde);
+           display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.tit-sec .mas { font-family: "Inter Local", Helvetica, Arial, sans-serif; font-size: 10.5px;
+                letter-spacing: .14em; text-transform: uppercase; color: var(--gris);
+                border-bottom: 1px solid var(--borde); white-space: nowrap; }
+.tit-sec .mas:hover { color: var(--tinta-clara); border-color: var(--tinta); }
+.lista-densa { list-style: none; margin: 0; padding: 0; }
+.lista-densa li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 16px;
+                  align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--borde); }
+.lista-densa .f { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--gris); }
+.lista-densa a { font-family: "EB Garamond", Georgia, serif; font-size: 22px; line-height: 1.2; color: var(--papel); }
+.lista-densa a:hover { color: var(--tinta-clara); }
+.rail .mini { padding: 14px 0; border-bottom: 1px solid var(--borde); }
+.rail .mini h3 { font-family: "EB Garamond", Georgia, serif; font-weight: 400; font-size: 21px;
+                 line-height: 1.2; margin: 0 0 5px; }
+.rail .mini h3 a:hover { color: var(--tinta-clara); }
+.rail .mini p { font-size: 13.5px; line-height: 1.5; color: var(--sec); margin: 0 0 6px; }
+.rail .mini .estado { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--tinta-clara); }
+
+@media (max-width: 860px) {
+  .destacado .hero { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .destacado h2 { font-size: 33px; }
+  .hero .lado { border-left: 0; border-top: 1px solid var(--borde); padding: 16px 0 0; }
+  .dos { grid-template-columns: minmax(0, 1fr); gap: 6px; margin-top: 30px; }
+  .lista-densa li { grid-template-columns: 76px minmax(0, 1fr); gap: 12px; }
+  .lista-densa a { font-size: 19px; }
+}

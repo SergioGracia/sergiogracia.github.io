@@ -191,7 +191,7 @@ def contador() -> str:
     return CONTADOR_JS.replace('"__CONTADOR__"', repr(CONTADOR_URL + "/h"))
 
 
-def pagina(titulo: str, cuerpo: str, descripcion: str = "", raiz: str = "") -> str:
+def pagina(titulo: str, cuerpo: str, descripcion: str = "", raiz: str = "", pie_cosas: bool = True) -> str:
     return f"""<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -219,7 +219,7 @@ def pagina(titulo: str, cuerpo: str, descripcion: str = "", raiz: str = "") -> s
 {cuerpo}
   <div class="pie">
     <div>
-{bloque_cosas()}
+{bloque_cosas() if pie_cosas else ''}
     </div>
     <div class="fin">
       sergio@sgracia.es<br>
@@ -234,49 +234,67 @@ def pagina(titulo: str, cuerpo: str, descripcion: str = "", raiz: str = "") -> s
 """
 
 
-def bloque_portada_cosas(tope: int = 4) -> str:
-    """Las cosas también en la portada, debajo de los últimos escritos y con el mismo registro."""
-    cosas = leer_cosas()
-    if not cosas:
-        return ""
-    sistemas = [c for c in cosas if c["tipo"] == "sistema"]
-    otros = sorted([c for c in cosas if c["tipo"] != "sistema"], key=lambda c: c["fecha"], reverse=True)
-    visibles = (sistemas + otros)[:tope]
-    bloques = []
-    tipo_previo = None
-    for c in visibles:
-        if c["tipo"] != tipo_previo:
-            titulo, _ = etiqueta_tipo(c["tipo"], cosas)
-            bloques.append(f'        <p class="cap">{html.escape(titulo)}</p>')
-            tipo_previo = c["tipo"]
-        pintor = fila_sistema if c["tipo"] == "sistema" else fila_juguete
-        bloques.append(pintor(c))
-    filas = "\n".join(bloques)
-    return f"""      <section class="bloque portada" id="cosas">
-        <h2>Cosas <a class="mas" href="/cosas/">todas &rarr;</a></h2>
-        <p class="nota">Lo que he construido. Unas cosas con bitácora, otras porque era un domingo.</p>
-{filas}
-      </section>"""
+def leer_ahora():
+    fichero = RAIZ / "content" / "ahora.md"
+    return fichero.read_text(encoding="utf-8").strip() if fichero.exists() else ""
 
 
 def cuerpo_portada(posts) -> str:
-    total = len(posts)
-    filas = "\n".join(fila(p, total - i) for i, p in enumerate(posts[:6]))
-    if not filas:
-        filas = """      <div class="fila">
-        <div class="f"><span class="num">—</span>&nbsp;</div>
-        <div><h3>Todavía no hay nada escrito</h3><p>La estructura está montada. El primer texto llegará cuando esté, no antes.</p></div>
-      </div>"""
-    return f"""  <div class="cuerpo">
-    <div class="izq">
-      <p class="cap">Quién escribe</p>
-      <p>Veinte años escribiendo software. Los últimos, montando sistemas de IA que corren en producción y apuntando lo que se rompe por el camino.</p>
-      <p>Aquí va lo largo: lo que no cabe en mil trescientos caracteres.</p>
-      <p><a href="/blog/">Blog</a><br><a href="/cosas/">Cosas</a><br><a href="/sobre/">Sobre este sitio</a></p>
-    </div>
-    <div class="der">
+    """Destacado + lista densa + las cosas en la barra lateral.
+
+    Antes las cosas caían al final, a pantalla y media de scroll, y no las veía nadie.
+    """
+    if not posts:
+        return ('  <div class="cuerpo portada">\n    <p>Todavía no hay nada escrito. '
+                'La estructura está montada; el primer texto llegará cuando esté.</p>\n  </div>')
+
+    ultima = posts[0]
+    filas = "\n".join(
+        '        <li><span class="f">%s</span><a href="/blog/%s.html">%s</a></li>'
+        % (fecha_corta(p["fecha"]), p["slug"], html.escape(p["titulo"]))
+        for p in posts[1:8])
+
+    cosas = leer_cosas()
+    sistemas = [c for c in cosas if c["tipo"] == "sistema"]
+    otros = sorted([c for c in cosas if c["tipo"] != "sistema"], key=lambda c: c["fecha"], reverse=True)
+    minis = ""
+    for c in (sistemas + otros)[:3]:
+        tipo, _ = etiqueta_tipo(c["tipo"], cosas)
+        minis += ('\n        <article class="mini"><h3><a href="/cosas/%s/">%s</a></h3>'
+                  '<p>%s</p><span class="estado">%s · %s</span></article>'
+                  % (c["slug"], html.escape(c["titulo"]), html.escape(c["resumen"]),
+                     html.escape(tipo), html.escape(c["estado"])))
+
+    ahora = leer_ahora()
+    lado = ""
+    if ahora:
+        lado = '\n          <p class="cap">Ahora</p>\n          <div class="ahora">%s</div>' % md_a_html(ahora)
+
+    return f"""  <div class="cuerpo portada">
+    <section class="destacado">
+      <p class="cap">Lo último</p>
+      <div class="hero">
+        <div>
+          <h2><a href="/blog/{ultima['slug']}.html">{html.escape(ultima['titulo'])}</a></h2>
+          <p class="ent">{html.escape(ultima['resumen'])}</p>
+          <p class="meta">{fecha_corta(ultima['fecha'])} · <a href="/blog/{ultima['slug']}.html">seguir leyendo</a></p>
+        </div>
+        <div class="lado">{lado}
+          <p class="cap">Quién escribe</p>
+          <p class="quien">Veinte años escribiendo software; los últimos, sistemas de IA en producción.</p>
+        </div>
+      </div>
+    </section>
+    <div class="dos">
+      <div>
+        <h2 class="tit-sec">Últimas entradas <a class="mas" href="/blog/">todas &rarr;</a></h2>
+        <ol class="lista-densa">
 {filas}
-{bloque_portada_cosas()}
+        </ol>
+      </div>
+      <aside class="rail">
+        <h2 class="tit-sec">Cosas <a class="mas" href="/cosas/">todas &rarr;</a></h2>{minis}
+      </aside>
     </div>
   </div>"""
 
@@ -515,7 +533,7 @@ def main():
 
     posts = leer_posts()
     RUTA_ACTUAL[0] = "index"
-    (SALIDA / "index.html").write_text(pagina("sgracia.es", cuerpo_portada(posts)), encoding="utf-8")
+    (SALIDA / "index.html").write_text(pagina("sgracia.es", cuerpo_portada(posts), pie_cosas=False), encoding="utf-8")
     RUTA_ACTUAL[0] = "blog"
     (SALIDA / "blog" / "index.html").write_text(
         pagina("Blog · sgracia.es", cuerpo_blog(posts), raiz="../"), encoding="utf-8")
