@@ -224,7 +224,7 @@ def pagina(titulo: str, cuerpo: str, descripcion: str = "", raiz: str = "") -> s
     <div class="fin">
       sergio@sgracia.es<br>
       <a href="https://github.com/SergioGracia">GitHub</a> · <a href="https://linkedin.com/in/sgracia">LinkedIn</a> · <a href="{raiz}feed.xml">RSS</a><br>
-      Este sitio no mide nada
+      Sin cookies, sin rastreadores, sin datos tuyos
     </div>
   </div>
 </div>
@@ -403,14 +403,24 @@ def cuerpo_cosa(c) -> str:
   </div>"""
 
 
+def parrafo_contador() -> str:
+    """La promesa se cambia por el hecho cuando el contador existe. Así no hay forma de publicar una mentira."""
+    if not CONTADOR_URL:
+        return ('    <p>Si algún día quiero saber cuánta gente entra, monto un contador propio y lo digo en esta '
+                'misma página.</p>\n')
+    return ('    <p>La cuarta me la puse en enero de 2027 y es la que había prometido aquí: hay contador propio. '
+            'Suma páginas vistas y se para ahí. No guarda tu IP, ni el navegador, ni de dónde vienes, ni pone '
+            'cookies, y no se ve en ninguna parte. Es solo para saber si esto lo lee alguien.</p>\n')
+
+
 def cuerpo_sobre() -> str:
-    return """  <div class="lectura">
+    return f"""  <div class="lectura">
     <h1>Sobre este sitio</h1>
     <p class="entradilla">Llevo veinte años escribiendo software. Los últimos, montando sistemas de IA que corren en producción y contando lo que casi nadie cuenta: el coste, el fallo y el arreglo.</p>
     <p>Escribo aquí porque en LinkedIn no cabe. Las cosas que me interesan necesitan cifras, contexto y alguna vuelta atrás, y todo eso se queda fuera de mil trescientos caracteres.</p>
     <p>No soy divulgador ni tengo un método que vender. Trabajo en esto, lo mido y apunto lo que sale mal, que suele ser lo más útil. Cuando algo de lo que cuento está mal, lo corrijo al final del texto con su fecha: no reescribo en silencio, porque entonces esto dejaría de ser un cuaderno y pasaría a ser un folleto.</p>
-    <p>Las reglas del sitio son tres y no las negocio. Sin cookies. Sin rastreadores. Sin pedirle el correo a nadie. Si algún día quiero saber cuánta gente entra, monto un contador propio y lo digo en esta misma página.</p>
-    <p>Para escribirme: <a href="mailto:sergio@sgracia.es">sergio@sgracia.es</a>. Leo todo y contesto casi todo.</p>
+    <p>Las reglas del sitio son tres y no las negocio. Sin cookies. Sin rastreadores. Sin pedirle el correo a nadie.</p>
+{parrafo_contador()}    <p>Para escribirme: <a href="mailto:sergio@sgracia.es">sergio@sgracia.es</a>. Leo todo y contesto casi todo.</p>
   </div>"""
 
 
