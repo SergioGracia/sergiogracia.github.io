@@ -20,7 +20,7 @@ COSAS = []
 
 # Contador de vistas propio. Vacío = no se inyecta nada y el sitio se compila igual que antes.
 # Se rellena con la URL del Worker cuando esté desplegado (ver /opt/data/web/contador/README.md).
-CONTADOR_URL = ""
+CONTADOR_URL = "https://sgracia-contador.sergio-gracia-martinez.workers.dev"
 
 CONTADOR_JS = """<script>
 /* contador propio: un aviso y nada mas. sin cookies, sin ip, sin referrer. */
