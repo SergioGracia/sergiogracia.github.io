@@ -234,6 +234,31 @@ def pagina(titulo: str, cuerpo: str, descripcion: str = "", raiz: str = "") -> s
 """
 
 
+def bloque_portada_cosas(tope: int = 4) -> str:
+    """Las cosas también en la portada, debajo de los últimos escritos y con el mismo registro."""
+    cosas = leer_cosas()
+    if not cosas:
+        return ""
+    sistemas = [c for c in cosas if c["tipo"] == "sistema"]
+    otros = sorted([c for c in cosas if c["tipo"] != "sistema"], key=lambda c: c["fecha"], reverse=True)
+    visibles = (sistemas + otros)[:tope]
+    bloques = []
+    tipo_previo = None
+    for c in visibles:
+        if c["tipo"] != tipo_previo:
+            titulo, _ = etiqueta_tipo(c["tipo"], cosas)
+            bloques.append(f'        <p class="cap">{html.escape(titulo)}</p>')
+            tipo_previo = c["tipo"]
+        pintor = fila_sistema if c["tipo"] == "sistema" else fila_juguete
+        bloques.append(pintor(c))
+    filas = "\n".join(bloques)
+    return f"""      <section class="bloque portada" id="cosas">
+        <h2>Cosas <a class="mas" href="/cosas/">todas &rarr;</a></h2>
+        <p class="nota">Lo que he construido. Unas cosas con bitácora, otras porque era un domingo.</p>
+{filas}
+      </section>"""
+
+
 def cuerpo_portada(posts) -> str:
     total = len(posts)
     filas = "\n".join(fila(p, total - i) for i, p in enumerate(posts[:6]))
@@ -251,6 +276,7 @@ def cuerpo_portada(posts) -> str:
     </div>
     <div class="der">
 {filas}
+{bloque_portada_cosas()}
     </div>
   </div>"""
 
@@ -346,7 +372,7 @@ TIPOS = {
     "sistema": ("Sistemas",
                 "Los gordos. Varias piezas, estado que persiste y la capacidad de romperse a las tres de la mañana."),
     "juguete": ("Juguetes y chorradas",
-                "Un rato bien empleado en algo que no le sirve a nadie. Si se rompe, no pasa nada."),
+                "Un rato bien empleado en algo que no le sirve a nadie."),
 }
 
 
