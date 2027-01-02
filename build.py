@@ -2,6 +2,7 @@
 """Generador estático de sgracia.es — solo biblioteca estándar (diseño cartel)."""
 import hashlib
 import html
+import json
 import re
 import shutil
 from datetime import datetime
@@ -10,6 +11,8 @@ from pathlib import Path
 RAIZ = Path(__file__).parent
 SALIDA = RAIZ / "_site"
 DOMINIO = "https://sgracia.es"
+OG_IMG = "/img/og.png"
+DESCRIPCION_SITIO = "Sistemas de IA en producción y lo que se rompe por el camino."
 RUTA_ACTUAL = ["index"]
 CSS_V = hashlib.sha1((Path(__file__).parent / "style.css").read_bytes()).hexdigest()[:8]
 
@@ -191,14 +194,45 @@ def contador() -> str:
     return CONTADOR_JS.replace('"__CONTADOR__"', repr(CONTADOR_URL + "/h"))
 
 
-def pagina(titulo: str, cuerpo: str, descripcion: str = "", raiz: str = "", pie_cosas: bool = True) -> str:
+def metas(titulo: str, descripcion: str, url: str = "/", tipo: str = "website", jsonld=None) -> str:
+    """Etiquetas de previsualización al compartir. HTML plano: ni cookies ni scripts de terceros."""
+    desc = descripcion or DESCRIPCION_SITIO
+    limpio = titulo.split(" · ")[0]
+    absoluta = DOMINIO + url
+    imagen = DOMINIO + OG_IMG
+    lineas = [
+        f'<link rel="canonical" href="{absoluta}">',
+        f'<meta property="og:type" content="{tipo}">',
+        '<meta property="og:site_name" content="sgracia.es">',
+        '<meta property="og:locale" content="es_ES">',
+        f'<meta property="og:title" content="{html.escape(limpio)}">',
+        f'<meta property="og:description" content="{html.escape(desc)}">',
+        f'<meta property="og:url" content="{absoluta}">',
+        f'<meta property="og:image" content="{imagen}">',
+        '<meta property="og:image:width" content="1200">',
+        '<meta property="og:image:height" content="630">',
+        '<meta property="og:image:alt" content="Sergio Gracia · software y sistemas de IA en producción">',
+        '<meta name="twitter:card" content="summary_large_image">',
+        f'<meta name="twitter:title" content="{html.escape(limpio)}">',
+        f'<meta name="twitter:description" content="{html.escape(desc)}">',
+        f'<meta name="twitter:image" content="{imagen}">',
+    ]
+    if jsonld:
+        lineas.append('<script type="application/ld+json">'
+                      + json.dumps(jsonld, ensure_ascii=False, separators=(",", ":")) + '</script>')
+    return "\n".join(lineas)
+
+
+def pagina(titulo: str, cuerpo: str, descripcion: str = "", raiz: str = "", pie_cosas: bool = True,
+           url: str = "/", tipo: str = "website", jsonld=None) -> str:
     return f"""<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(titulo)}</title>
-<meta name="description" content="{html.escape(descripcion or 'Sistemas de IA en producción y lo que se rompe por el camino.')}">
+<meta name="description" content="{html.escape(descripcion or DESCRIPCION_SITIO)}">
+{metas(titulo, descripcion, url, tipo, jsonld)}
 <link rel="stylesheet" href="{raiz}style.css?v={CSS_V}">
 <link rel="icon" href="{raiz}favicon.svg" type="image/svg+xml">
 <link rel="icon" sizes="32x32" href="{raiz}img/favicon-32.png">
@@ -525,6 +559,43 @@ def feed(posts) -> str:
 """
 
 
+def ld_sitio() -> dict:
+    return {"@context": "https://schema.org", "@type": "WebSite", "name": "sgracia.es",
+            "url": DOMINIO + "/", "inLanguage": "es", "description": DESCRIPCION_SITIO,
+            "author": {"@type": "Person", "name": "Sergio Gracia"}}
+
+
+def ld_entrada(p) -> dict:
+    return {"@context": "https://schema.org", "@type": "BlogPosting",
+            "headline": p["titulo"], "datePublished": p["fecha"], "dateModified": p["fecha"],
+            "description": p["resumen"], "inLanguage": "es",
+            "mainEntityOfPage": f"{DOMINIO}/blog/{p['slug']}.html",
+            "image": DOMINIO + OG_IMG,
+            "author": {"@type": "Person", "name": "Sergio Gracia", "url": DOMINIO},
+            "publisher": {"@type": "Person", "name": "Sergio Gracia"}}
+
+
+def sitemap(posts, cosas) -> str:
+    filas = [(f"{DOMINIO}/", None),
+             (f"{DOMINIO}/blog/", posts[0]["fecha"] if posts else None),
+             (f"{DOMINIO}/cosas/", None),
+             (f"{DOMINIO}/sobre/", None)]
+    filas += [(f"{DOMINIO}/blog/{p['slug']}.html", p["fecha"]) for p in posts]
+    filas += [(f"{DOMINIO}/cosas/{c['slug']}/", c.get("fecha")) for c in cosas]
+    items = "\n".join("  <url><loc>%s</loc>%s</url>" % (u, f"<lastmod>{f}</lastmod>" if f else "")
+                      for u, f in filas)
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            f"{items}\n</urlset>\n")
+
+
+ROBOTS = f"""User-agent: *
+Allow: /
+
+Sitemap: {DOMINIO}/sitemap.xml
+"""
+
+
 def main():
     if SALIDA.exists():
         shutil.rmtree(SALIDA)
@@ -533,32 +604,37 @@ def main():
 
     posts = leer_posts()
     RUTA_ACTUAL[0] = "index"
-    (SALIDA / "index.html").write_text(pagina("sgracia.es", cuerpo_portada(posts), pie_cosas=False), encoding="utf-8")
+    (SALIDA / "index.html").write_text(
+        pagina("sgracia.es", cuerpo_portada(posts), pie_cosas=False, url="/", jsonld=ld_sitio()),
+        encoding="utf-8")
     RUTA_ACTUAL[0] = "blog"
     (SALIDA / "blog" / "index.html").write_text(
-        pagina("Blog · sgracia.es", cuerpo_blog(posts), raiz="../"), encoding="utf-8")
+        pagina("Blog · sgracia.es", cuerpo_blog(posts), raiz="../", url="/blog/"), encoding="utf-8")
     RUTA_ACTUAL[0] = "entrada"
     for i, p in enumerate(posts):
         anterior = posts[i + 1] if i + 1 < len(posts) else None
         siguiente = posts[i - 1] if i > 0 else None
         (SALIDA / "blog" / f"{p['slug']}.html").write_text(
             pagina(f"{p['titulo']} · sgracia.es", cuerpo_entrada(p, anterior, siguiente),
-                   p["resumen"], raiz="../"), encoding="utf-8")
+                   p["resumen"], raiz="../", url=f"/blog/{p['slug']}.html", tipo="article",
+                   jsonld=ld_entrada(p)), encoding="utf-8")
     RUTA_ACTUAL[0] = "cosas"
     cosas = leer_cosas()
     (SALIDA / "cosas" / "index.html").write_text(
-        pagina("Cosas · sgracia.es", cuerpo_cosas(cosas), raiz="../"), encoding="utf-8")
+        pagina("Cosas · sgracia.es", cuerpo_cosas(cosas), raiz="../", url="/cosas/"), encoding="utf-8")
     RUTA_ACTUAL[0] = "cosa"
     for c in cosas:
         destino = SALIDA / "cosas" / c["slug"]
         destino.mkdir(parents=True, exist_ok=True)
         (destino / "index.html").write_text(
-            pagina(f"{c['titulo']} · sgracia.es", cuerpo_cosa(c), c["resumen"], raiz="../../"),
-            encoding="utf-8")
+            pagina(f"{c['titulo']} · sgracia.es", cuerpo_cosa(c), c["resumen"], raiz="../../",
+                   url=f"/cosas/{c['slug']}/"), encoding="utf-8")
     RUTA_ACTUAL[0] = "sobre"
     (SALIDA / "sobre" / "index.html").write_text(
-        pagina("Sobre · sgracia.es", cuerpo_sobre(), raiz="../"), encoding="utf-8")
+        pagina("Sobre · sgracia.es", cuerpo_sobre(), raiz="../", url="/sobre/"), encoding="utf-8")
     (SALIDA / "feed.xml").write_text(feed(posts), encoding="utf-8")
+    (SALIDA / "sitemap.xml").write_text(sitemap(posts, cosas), encoding="utf-8")
+    (SALIDA / "robots.txt").write_text(ROBOTS, encoding="utf-8")
     shutil.copy(RAIZ / "style.css", SALIDA / "style.css")
     shutil.copy(RAIZ / "favicon.svg", SALIDA / "favicon.svg")
     if (RAIZ / "static").exists():
