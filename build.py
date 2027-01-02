@@ -378,7 +378,7 @@ def cuerpo_cosas(cosas) -> str:
         bloques.append('      <p class="cap">Sistemas</p>\n      <p class="nota">Los gordos. Varias piezas, estado que persiste y la capacidad de romperse a las tres de la mañana.</p>')
         bloques.extend(fila_sistema(c) for c in sistemas)
     if juguetes:
-        bloques.append('      <p class="cap">Herramientas y juguetes</p>\n      <p class="nota">Una idea, una pantalla, se publica y se comparte. Si se rompe, no pasa nada.</p>')
+        bloques.append('      <p class="cap">Juguetes y chorradas</p>\n      <p class="nota">Un rato bien empleado en algo que no le sirve a nadie. Si se rompe, no pasa nada.</p>')
         bloques.extend(fila_juguete(c) for c in juguetes)
     filas = "\n".join(bloques)
     return f"""  <div class="cuerpo">
