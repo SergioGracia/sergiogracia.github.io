@@ -271,3 +271,21 @@ a { color: inherit; text-decoration: none; }
   .lectura p, .lectura li { font-size: 18.5px; }
   .lectura h1 { font-size: 30px; }
 }
+
+/* ============================================================
+   Cosas: cada tipo es una sección, no una etiqueta suelta
+   ============================================================ */
+.indice { font-size: 12.5px; letter-spacing:.04em; color: var(--gris); margin: 0 0 30px; }
+.indice a { color: var(--gris); border-bottom: 1px solid var(--borde); padding-bottom: 1px; }
+.indice a:hover { color: var(--tinta); border-bottom-color: var(--tinta); }
+.bloque + .bloque { margin-top: 52px; }
+.bloque h2 { font-family: "EB Garamond", Georgia, serif; font-weight: 400; font-size: 27px;
+  line-height: 1.1; letter-spacing: -.015em; color: var(--papel); margin: 0 0 6px; }
+.bloque h2 .cuenta { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 12px;
+  letter-spacing: .08em; color: var(--tinta); vertical-align: middle; margin-left: 7px; }
+.bloque .nota { margin: 0 0 16px; max-width: 56ch; }
+@media (max-width: 900px) {
+  .bloque + .bloque { margin-top: 38px; }
+  .bloque h2 { font-size: 23px; }
+  .indice { margin-bottom: 22px; }
+}

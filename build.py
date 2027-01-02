@@ -336,9 +336,32 @@ def leer_cosas():
             "fecha": datos.get("fecha", "2026-01-01"),
             "resumen": datos.get("resumen", ""),
             "orden": int(datos.get("orden", "100")),
+            "seccion": datos.get("seccion", ""),
             "cuerpo": cuerpo.strip(),
         })
     return sorted(cosas, key=lambda c: (c["tipo"] != "sistema", c["orden"], c["fecha"]), reverse=False)
+
+
+TIPOS = {
+    "sistema": ("Sistemas",
+                "Los gordos. Varias piezas, estado que persiste y la capacidad de romperse a las tres de la mañana."),
+    "juguete": ("Juguetes y chorradas",
+                "Un rato bien empleado en algo que no le sirve a nadie. Si se rompe, no pasa nada."),
+}
+
+
+def etiqueta_tipo(tipo: str, cosas) -> tuple:
+    """Un tipo nuevo no necesita tocar el código: sale con el rótulo que traiga su fichero."""
+    if tipo in TIPOS:
+        return TIPOS[tipo]
+    for c in cosas:
+        if c.get("seccion"):
+            return (c["seccion"], "")
+    return (tipo.replace("-", " ").capitalize(), "")
+
+
+def ancla(tipo: str) -> str:
+    return tipo if tipo.endswith("s") else tipo + "s"
 
 
 def fila_sistema(c) -> str:
@@ -371,15 +394,30 @@ def cuerpo_cosas(cosas) -> str:
         <div><h3>Nada publicado aún</h3><p>Un escaparate sin estado es una lista de deseos. Cuando haya algo, aparecerá aquí con su fecha.</p></div></div>
     </div>
   </div>"""
-    sistemas = [c for c in cosas if c["tipo"] == "sistema"]
-    juguetes = [c for c in cosas if c["tipo"] != "sistema"]
+    grupos = {}
+    for c in cosas:
+        grupos.setdefault(c["tipo"], []).append(c)
+    orden = sorted(grupos, key=lambda t: (t != "sistema", t))
+
+    indice = ""
+    if len(orden) > 1:
+        enlaces = " · ".join(
+            f'<a href="#{ancla(t)}">{html.escape(etiqueta_tipo(t, grupos[t])[0])} ({len(grupos[t])})</a>'
+            for t in orden)
+        indice = f'      <p class="indice">{enlaces}</p>\n'
+
     bloques = []
-    if sistemas:
-        bloques.append('      <p class="cap">Sistemas</p>\n      <p class="nota">Los gordos. Varias piezas, estado que persiste y la capacidad de romperse a las tres de la mañana.</p>')
-        bloques.extend(fila_sistema(c) for c in sistemas)
-    if juguetes:
-        bloques.append('      <p class="cap">Juguetes y chorradas</p>\n      <p class="nota">Un rato bien empleado en algo que no le sirve a nadie. Si se rompe, no pasa nada.</p>')
-        bloques.extend(fila_juguete(c) for c in juguetes)
+    for tipo in orden:
+        titulo, nota = etiqueta_tipo(tipo, grupos[tipo])
+        pintor = fila_sistema if tipo == "sistema" else fila_juguete
+        filas = "\n".join(pintor(c) for c in grupos[tipo])
+        cuerpo_nota = f'\n        <p class="nota">{nota}</p>' if nota else ""
+        bloques.append(f"""      <section class="bloque" id="{ancla(tipo)}">
+        <h2>{html.escape(titulo)} <span class="cuenta">{len(grupos[tipo])}</span></h2>{cuerpo_nota}
+        <div class="filas">
+{filas}
+        </div>
+      </section>""")
     filas = "\n".join(bloques)
     return f"""  <div class="cuerpo">
     <div class="izq">
@@ -388,7 +426,7 @@ def cuerpo_cosas(cosas) -> str:
       <p><a href="/">Volver a la portada</a></p>
     </div>
     <div class="der">
-{filas}
+{indice}{filas}
     </div>
   </div>"""
 
