@@ -18,6 +18,28 @@ MESES = {"01": "ene", "02": "feb", "03": "mar", "04": "abr", "05": "may", "06": 
 
 COSAS = []
 
+# Contador de vistas propio. Vacío = no se inyecta nada y el sitio se compila igual que antes.
+# Se rellena con la URL del Worker cuando esté desplegado (ver /opt/data/web/contador/README.md).
+CONTADOR_URL = ""
+
+CONTADOR_JS = """<script>
+/* contador propio: un aviso y nada mas. sin cookies, sin ip, sin referrer. */
+(function () {
+  if (location.hostname !== "sgracia.es") return;
+  try {
+    fetch("__CONTADOR__", {
+      method: "POST",
+      mode: "no-cors",
+      keepalive: true,
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      body: JSON.stringify({ p: location.pathname })
+    });
+  } catch (e) {}
+})();
+</script>"""
+
+
 
 def fecha_corta(iso: str) -> str:
     a, m, d = iso.split("-")
@@ -162,6 +184,13 @@ def nav() -> str:
     return "".join(partes)
 
 
+def contador() -> str:
+    """El aviso al contador, o nada si aún no hay Worker al que llamar."""
+    if not CONTADOR_URL:
+        return ""
+    return CONTADOR_JS.replace('"__CONTADOR__"', repr(CONTADOR_URL + "/h"))
+
+
 def pagina(titulo: str, cuerpo: str, descripcion: str = "", raiz: str = "") -> str:
     return f"""<!DOCTYPE html>
 <html lang="es">
@@ -199,6 +228,7 @@ def pagina(titulo: str, cuerpo: str, descripcion: str = "", raiz: str = "") -> s
     </div>
   </div>
 </div>
+{contador()}
 </body>
 </html>
 """
