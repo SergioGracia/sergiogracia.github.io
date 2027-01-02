@@ -247,7 +247,6 @@ a { color: inherit; text-decoration: none; }
 .nav-entradas .ti { color: var(--papel); }
 .lectura figcaption, .lectura .cine figcaption, .nota { color: var(--gris); }
 .lectura a { background-image: linear-gradient(var(--tinta), var(--tinta)); }
-.lectura a:hover { color: var(--tinta-clara); }
 
 .lectura pre { background: #223041; border: 1px solid var(--borde); color: #EFEBE1; }
 .lectura .ficha { background: var(--borde); border: 1px solid var(--borde); }
