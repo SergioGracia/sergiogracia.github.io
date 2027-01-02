@@ -3,7 +3,7 @@ tipo: juguete
 estado: en vivo
 fecha: 2027-01-01
 orden: 2
-resumen: Una app Android para que mi hija lleve la cuenta de lo que lee. Gratis, sin cuenta, sin anuncios y sin nadie a quien venderle nada. Montada desde el móvil volviendo de Murcia.
+resumen: Una app Android para que mi hija lleve la cuenta de lo que lee. Gratis, sin cuenta y sin anuncios. Montada en el tren, volviendo de Murcia.
 ---
 
 ::: ficha
@@ -13,26 +13,28 @@ Interfaz: HTML en WebView
 Copia: Drive de Helena
 :::
 
-Mi hija quería llevar la cuenta de lo que lee: qué lleva leído, por dónde va, cuánto le ha gustado. Gratis. Las aplicaciones que hay las probamos y no le acabaron de convencer: o piden cuenta y correo, o meten anuncios entre libro y libro, o la estantería es una lista gris de títulos donde todos los libros se llaman igual.
+Las aplicaciones para llevar la cuenta de los libros están pensadas para quien quiere una estadística, no una estantería. Lo probamos con mi hija y ninguna cuajó.
 
-Así que la monté. Estantería es una app Android con una estantería de verdad: lomos de madera y tela, luz de día y de noche, y cada libro se reconoce por la franja de su portada. Dentro hay progreso con marcapáginas, estrellas, fecha de inicio y de fin, un "lo dejé" y reseña opcional. Avisa una vez al día, a la hora que ella elija, con el libro que tiene a medias y la página por la que va. Se añade escaneando el ISBN, y si de un libro no existe portada en ningún sitio se le hace una foto y esa pasa a ser la carátula. La copia va al Drive de su cuenta de Google, en la carpeta privada de la app.
+Unas pedían cuenta y correo antes de enseñarte nada. En otras, entre el libro que acababas de terminar y el siguiente, había un anuncio. Y todas acababan pareciéndose en lo mismo: una lista de títulos donde los libros se llaman igual y ninguno tiene lomo.
 
-Debajo hay menos de lo que parece: un HTML con los estilos y el código en línea, que el WebView carga tal cual, y un puente en Kotlin con las tres cosas que la web no sabe hacer sola: guardar, avisar y vibrar. Los datos de los libros y las portadas salen de Open Library, sin clave y sin registro.
+Así que la monté para ella. Al abrirla lo primero que aparece es el libro que tiene entre manos, con la portada, la página en la que va y el porcentaje que le queda. Más abajo está la estantería, con lomos de madera y tela que se reconocen por la franja de la portada, y la luz cambia según la hora que sea en el móvil. Cada libro guarda sus estrellas, la fecha de inicio y la de fin, un "lo dejé" para los que no termina y una reseña si le apetece escribirla. Una vez al día le llega un aviso con la página donde se quedó, a la hora que ella eligió.
+
+![La pantalla de entrada: el libro que está leyendo con su progreso, el aviso de las 20:30 y la estantería](/img/estanteria-movil.jpg "movil")
+
+Por dentro hay menos de lo que parece. La interfaz entera es un HTML con los estilos y el código en línea, y el WebView lo carga tal cual; el puente en Kotlin solo resuelve lo que la web no sabe hacer sola, que es guardar, avisar y vibrar. Los datos salen de Open Library, que no pide clave. Se añade escaneando el ISBN, y si de un libro no existe portada en ningún sitio se le hace una foto y esa pasa a ser la carátula. La copia se va al Drive de su cuenta de Google, en la carpeta privada de la app.
 
 ## Lo que se rompió
 
-Tres cosas, y las tres se ven al usarla, no al programarla.
+- **Open Library no dice que no con un 404.** Contesta 200 con un gif de 43 bytes, la etiqueta de imagen se lo cree y en la estantería queda un hueco. Y un hueco no se lee como "falta la portada": se lee como que la app está rota. Desde entonces, cuando no hay portada pinto la tela del color del libro con el título y la autora, que queda peor que una foto y muchísimo mejor que un agujero.
+- **El campo de las páginas se comía dígitos.** Guardaba en diferido y reescribía el valor mientras se tecleaba, así que 217 se quedaba en 27. Ahora acepta solo números y guarda al salir del campo.
+- **Drive no acepta PATCH desde HttpURLConnection** y contesta "Protocol not supported". Se sube con PUT. Y como dos móviles sin conexión pueden tocar el mismo libro, la fusión va libro a libro con la fecha del último cambio y una lápida por cada uno borrado, para que ninguno resucite lo que el otro quitó.
 
-- **Open Library no dice que no con un 404.** Contesta 200 con un gif de 43 bytes. La etiqueta de imagen se lo cree, no da error y la estantería se queda con un hueco. Y un hueco oscuro no se lee como "falta la portada": se lee como que la app está rota. La regla que salió de ahí: sin portada, tela del color del libro con el título y la autora escritos. Nunca un hueco.
-- **El campo de las páginas se comía dígitos.** Guardaba en diferido y reescribía el valor mientras se tecleaba, así que 217 acababa en 27 y no había forma de corregirlo sin pelearse. Ahora solo acepta números y guarda al salir del campo.
-- **Drive no acepta PATCH desde HttpURLConnection.** Devuelve "Protocol not supported" y ahí te quedas mirando el log. Se sube con PUT. Y como dos móviles sin conexión pueden tocar el mismo libro, la fusión va por libro con fecha de cambio y una lápida por cada uno borrado, para que ninguno resucite lo que el otro quitó.
+## En el tren, volviendo de Murcia
 
-## Desde el móvil, volviendo de Murcia
+Todo esto lo hice en el tren, volviendo de Murcia, sin abrir el portátil. Editar el HTML, mirarlo, cambiar el lomo, la luz, pelearme con el aviso hasta que sonó a la hora correcta. Compilar sí pide una máquina, y ahí está el truco: cada push lanza un workflow que firma el APK y lo deja en una release, así que desde el móvil se descarga y se instala encima sin perder los libros.
 
-Esto lo monté desde el móvil, volviendo de Murcia. No es una forma de hablar: no abrí el portátil. Editar el HTML, ver el resultado, decidir el lomo, cambiar la luz, pelearme con el aviso. Lo único que no se hace desde un móvil es compilar: cada push lanza un workflow que firma el APK y lo deja en una release, y desde el teléfono se descarga y se instala encima conservando los libros.
+Que alguien monte una app así durante un viaje dice bastante del momento en que estamos, y de eso escribí largo en [Puertas al campo](/blog/2027-01-01-puertas-al-campo.html). La tarde del tren sirvió para ponerla en pie. El resto del tiempo se ha ido en lo que no sale en ninguna demo: la portada que no existe, la edición española sin número de páginas, el libro que se quedó a medias en dos móviles.
 
-Eso es lo que ha cambiado de verdad, y no es una app: es que la app la hace cualquiera en una tarde. Lo he escrito más largo en [Puertas al campo](/blog/2027-01-01-puertas-al-campo.html). Lo que sigue costando es lo otro, lo que no sale en ninguna demo: la portada que no existe, la edición española que no trae el número de páginas, el libro que se quedó a medias en dos móviles, la foto que hay que volver a hacer. Hacerla fue una tarde de coche. Que siga en pie es el resto del trabajo.
-
-No hay anuncios, ni cuenta, ni suscripción, ni un plan de negocio detrás. Y no va a dejar de ser gratis, entre otras cosas porque no hay nada que vender.
+Helena la usa todos los días. No va a dejar de ser gratis, entre otras cosas porque detrás no hay nada que vender.
 
 *Datos comprobados el 1 de enero de 2027.*
